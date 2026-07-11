@@ -24,37 +24,41 @@ export async function sendContactEmail(data: {
       : "New Expo Slot Booking – Stemora";
 
   const htmlContent = `
-    <div style="font-family: Arial, sans-serif; padding:20px;">
+    <div style="font-family:Arial,sans-serif;padding:20px;background:#f8fafc;">
       <h2 style="color:#0A3D91;">${subject}</h2>
 
-      <table style="border-collapse:collapse;">
+      <table style="border-collapse:collapse;width:100%;">
         <tr>
-          <td style="padding:8px;"><b>Name:</b></td>
+          <td style="padding:8px;font-weight:bold;">Name</td>
           <td style="padding:8px;">${data.fullName}</td>
         </tr>
+
         <tr>
-          <td style="padding:8px;"><b>Email:</b></td>
+          <td style="padding:8px;font-weight:bold;">Email</td>
           <td style="padding:8px;">${data.email}</td>
         </tr>
+
         <tr>
-          <td style="padding:8px;"><b>Phone:</b></td>
+          <td style="padding:8px;font-weight:bold;">Phone</td>
           <td style="padding:8px;">${data.phone}</td>
         </tr>
+
         <tr>
-          <td style="padding:8px;"><b>Course:</b></td>
-          <td style="padding:8px;">${
-            data.courseInterest ?? "Not specified"
-          }</td>
+          <td style="padding:8px;font-weight:bold;">Course</td>
+          <td style="padding:8px;">${data.courseInterest ?? "Not specified"}</td>
         </tr>
+
         <tr>
-          <td style="padding:8px;"><b>Message:</b></td>
+          <td style="padding:8px;font-weight:bold;">Message</td>
           <td style="padding:8px;">${data.message ?? "No message"}</td>
         </tr>
       </table>
 
-      <br/>
-      <p style="color:#666;">
-        This enquiry was submitted through the Stemora website.
+      <hr style="margin:25px 0;" />
+
+      <p style="color:#555;">
+        This enquiry was submitted from the
+        <strong>Stemora Website</strong>.
       </p>
     </div>
   `;
@@ -62,7 +66,7 @@ export async function sendContactEmail(data: {
   try {
     console.log("Using Brevo SMTP");
     console.log("Host: smtp-relay.brevo.com");
-    console.log("Port: 587");
+    console.log("Port:", 587);
 
     const info = await transporter.sendMail({
       from: `"Stemora" <${process.env.BREVO_SMTP_LOGIN}>`,
@@ -72,10 +76,10 @@ export async function sendContactEmail(data: {
       html: htmlContent,
     });
 
-    console.log("Email sent successfully!");
-    console.log(info.messageId);
+    console.log("Email sent successfully");
+    console.log(info);
   } catch (error) {
-    console.error("Email sending failed:", error);
+    console.error("Brevo SMTP Error:", error);
     throw error;
   }
 }
