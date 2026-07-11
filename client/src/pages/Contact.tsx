@@ -24,7 +24,7 @@ export default function Contact() {
       icon: MapPin,
       title: "Visit Us",
       value:
-        "1300, 1st Cross Rd, Geethanjali Layout, HAL 3rd Stage, Bhoomi Reddy Colony, New Tippasandra, Bengaluru, Karnataka 560075, India",
+        " HAL 3rd Stage, Bhoomi Reddy Colony, New Tippasandra, Bengaluru, Karnataka 560075, India",
     },
     {
       icon: Clock,

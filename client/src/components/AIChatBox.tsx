@@ -253,13 +253,13 @@ export function AIChatBox({
                     )}
 
                     <div
-                      className={cn(
-                        "max-w-[80%] rounded-lg px-4 py-2.5",
-                        message.role === "user"
-                          ? "bg-primary text-primary-foreground"
-                          : "bg-muted text-foreground"
-                      )}
-                    >
+  className={cn(
+    "max-w-[80%] rounded-xl px-4 py-3 shadow-md",
+    message.role === "user"
+      ? "bg-blue-600 text-white"
+      : "bg-[#102B5C] text-gray-100 border border-blue-800"
+  )}
+>
                       {message.role === "assistant" ? (
                         <div className="prose prose-sm dark:prose-invert max-w-none">
                           <Streamdown>{message.content}</Streamdown>
