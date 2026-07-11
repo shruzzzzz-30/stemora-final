@@ -1,21 +1,14 @@
 import nodemailer from "nodemailer";
 
-import nodemailer from "nodemailer";
-
 const transporter = nodemailer.createTransport({
-  host: "smtp.gmail.com",
+  host: "smtp-relay.brevo.com",
   port: 587,
   secure: false,
   auth: {
-    user: process.env.GMAIL_USER,
-    pass: process.env.GMAIL_APP_PASSWORD,
+    user: process.env.BREVO_SMTP_LOGIN,
+    pass: process.env.BREVO_SMTP_KEY,
   },
-  family: 4, // Force IPv4
-  connectionTimeout: 30000,
-  greetingTimeout: 30000,
-  socketTimeout: 30000,
 });
-
 
 export async function sendContactEmail(data: {
   fullName: string;
@@ -31,27 +24,56 @@ export async function sendContactEmail(data: {
       : "New Expo Slot Booking – Stemora";
 
   const htmlContent = `
-    <h2>${subject}</h2>
-    <p><b>Name:</b> ${data.fullName}</p>
-    <p><b>Email:</b> ${data.email}</p>
-    <p><b>Phone:</b> ${data.phone}</p>
-    <p><b>Course Interest:</b> ${data.courseInterest ?? "Not specified"}</p>
-    <p><b>Message:</b> ${data.message ?? "No message"}</p>
+    <div style="font-family: Arial, sans-serif; padding:20px;">
+      <h2 style="color:#0A3D91;">${subject}</h2>
+
+      <table style="border-collapse:collapse;">
+        <tr>
+          <td style="padding:8px;"><b>Name:</b></td>
+          <td style="padding:8px;">${data.fullName}</td>
+        </tr>
+        <tr>
+          <td style="padding:8px;"><b>Email:</b></td>
+          <td style="padding:8px;">${data.email}</td>
+        </tr>
+        <tr>
+          <td style="padding:8px;"><b>Phone:</b></td>
+          <td style="padding:8px;">${data.phone}</td>
+        </tr>
+        <tr>
+          <td style="padding:8px;"><b>Course:</b></td>
+          <td style="padding:8px;">${
+            data.courseInterest ?? "Not specified"
+          }</td>
+        </tr>
+        <tr>
+          <td style="padding:8px;"><b>Message:</b></td>
+          <td style="padding:8px;">${data.message ?? "No message"}</td>
+        </tr>
+      </table>
+
+      <br/>
+      <p style="color:#666;">
+        This enquiry was submitted through the Stemora website.
+      </p>
+    </div>
   `;
 
   try {
-    console.log("Using Gmail SMTP on port 587");
-    console.log("Host:", "smtp.gmail.com");
-console.log("Port:", 587);
+    console.log("Using Brevo SMTP");
+    console.log("Host: smtp-relay.brevo.com");
+    console.log("Port: 587");
+
     const info = await transporter.sendMail({
-      from: `"Stemora" <${process.env.GMAIL_USER}>`,
+      from: `"Stemora" <${process.env.BREVO_SMTP_LOGIN}>`,
       to: "stemoraeducation@gmail.com",
       replyTo: data.email,
       subject,
       html: htmlContent,
     });
 
-    console.log("Email sent:", info.messageId);
+    console.log("Email sent successfully!");
+    console.log(info.messageId);
   } catch (error) {
     console.error("Email sending failed:", error);
     throw error;
