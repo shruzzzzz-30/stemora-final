@@ -1,11 +1,11 @@
-import Brevo from "@getbrevo/brevo";
+import SibApiV3Sdk from "sib-api-v3-sdk";
 
-const apiInstance = new Brevo.TransactionalEmailsApi();
+const client = SibApiV3Sdk.ApiClient.instance;
 
-apiInstance.setApiKey(
-  Brevo.TransactionalEmailsApiApiKeys.apiKey,
-  process.env.BREVO_API_KEY!
-);
+const apiKey = client.authentications["api-key"];
+apiKey.apiKey = process.env.BREVO_API_KEY!;
+
+const emailApi = new SibApiV3Sdk.TransactionalEmailsApi();
 
 export async function sendContactEmail(data: {
   fullName: string;
@@ -29,16 +29,16 @@ export async function sendContactEmail(data: {
     <p><b>Course:</b> ${data.courseInterest ?? "Not specified"}</p>
     <p><b>Message:</b> ${data.message ?? "No message"}</p>
 
-    <hr>
+    <hr/>
 
-    <p>This enquiry was submitted from the Stemora website.</p>
+    <p>This enquiry was submitted through the Stemora website.</p>
   `;
 
   try {
-    const result = await apiInstance.sendTransacEmail({
+    const result = await emailApi.sendTransacEmail({
       sender: {
-        email: "stemoraeducation@gmail.com",
         name: "Stemora",
+        email: "stemoraeducation@gmail.com",
       },
       to: [
         {
@@ -52,10 +52,10 @@ export async function sendContactEmail(data: {
       htmlContent,
     });
 
-    console.log("Brevo Email Sent");
+    console.log("Email sent successfully");
     console.log(result);
-  } catch (error) {
-    console.error(error);
-    throw error;
+  } catch (err) {
+    console.error("Brevo Error:", err);
+    throw err;
   }
 }
