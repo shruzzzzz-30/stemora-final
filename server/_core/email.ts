@@ -1,14 +1,11 @@
-import nodemailer from "nodemailer";
+import Brevo from "@getbrevo/brevo";
 
-const transporter = nodemailer.createTransport({
-  host: "smtp-relay.brevo.com",
-  port: 587,
-  secure: false,
-  auth: {
-    user: process.env.BREVO_SMTP_LOGIN,
-    pass: process.env.BREVO_SMTP_KEY,
-  },
-});
+const apiInstance = new Brevo.TransactionalEmailsApi();
+
+apiInstance.setApiKey(
+  Brevo.TransactionalEmailsApiApiKeys.apiKey,
+  process.env.BREVO_API_KEY!
+);
 
 export async function sendContactEmail(data: {
   fullName: string;
@@ -24,62 +21,41 @@ export async function sendContactEmail(data: {
       : "New Expo Slot Booking – Stemora";
 
   const htmlContent = `
-    <div style="font-family:Arial,sans-serif;padding:20px;background:#f8fafc;">
-      <h2 style="color:#0A3D91;">${subject}</h2>
+    <h2>${subject}</h2>
 
-      <table style="border-collapse:collapse;width:100%;">
-        <tr>
-          <td style="padding:8px;font-weight:bold;">Name</td>
-          <td style="padding:8px;">${data.fullName}</td>
-        </tr>
+    <p><b>Name:</b> ${data.fullName}</p>
+    <p><b>Email:</b> ${data.email}</p>
+    <p><b>Phone:</b> ${data.phone}</p>
+    <p><b>Course:</b> ${data.courseInterest ?? "Not specified"}</p>
+    <p><b>Message:</b> ${data.message ?? "No message"}</p>
 
-        <tr>
-          <td style="padding:8px;font-weight:bold;">Email</td>
-          <td style="padding:8px;">${data.email}</td>
-        </tr>
+    <hr>
 
-        <tr>
-          <td style="padding:8px;font-weight:bold;">Phone</td>
-          <td style="padding:8px;">${data.phone}</td>
-        </tr>
-
-        <tr>
-          <td style="padding:8px;font-weight:bold;">Course</td>
-          <td style="padding:8px;">${data.courseInterest ?? "Not specified"}</td>
-        </tr>
-
-        <tr>
-          <td style="padding:8px;font-weight:bold;">Message</td>
-          <td style="padding:8px;">${data.message ?? "No message"}</td>
-        </tr>
-      </table>
-
-      <hr style="margin:25px 0;" />
-
-      <p style="color:#555;">
-        This enquiry was submitted from the
-        <strong>Stemora Website</strong>.
-      </p>
-    </div>
+    <p>This enquiry was submitted from the Stemora website.</p>
   `;
 
   try {
-    console.log("Using Brevo SMTP");
-    console.log("Host: smtp-relay.brevo.com");
-    console.log("Port:", 587);
-
-    const info = await transporter.sendMail({
-      from: `"Stemora" <${process.env.BREVO_SMTP_LOGIN}>`,
-      to: "stemoraeducation@gmail.com",
-      replyTo: data.email,
+    const result = await apiInstance.sendTransacEmail({
+      sender: {
+        email: "stemoraeducation@gmail.com",
+        name: "Stemora",
+      },
+      to: [
+        {
+          email: "stemoraeducation@gmail.com",
+        },
+      ],
+      replyTo: {
+        email: data.email,
+      },
       subject,
-      html: htmlContent,
+      htmlContent,
     });
 
-    console.log("Email sent successfully");
-    console.log(info);
+    console.log("Brevo Email Sent");
+    console.log(result);
   } catch (error) {
-    console.error("Brevo SMTP Error:", error);
+    console.error(error);
     throw error;
   }
 }
