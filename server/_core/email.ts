@@ -34,6 +34,9 @@ export async function sendContactEmail(data: {
   `;
 
   try {
+    console.log("Using Gmail SMTP on port 587");
+    console.log("Host:", "smtp.gmail.com");
+console.log("Port:", 587);
     const info = await transporter.sendMail({
       from: `"Stemora" <${process.env.GMAIL_USER}>`,
       to: "stemoraeducation@gmail.com",
